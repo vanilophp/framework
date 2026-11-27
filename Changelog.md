@@ -11,6 +11,7 @@
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` - will be removed in Vanilo 7
 - Fixed the missing Snapshot module from Foundation's box configuration
+- Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)
 
 ## 6.1.0
 ##### 2026-11-06
