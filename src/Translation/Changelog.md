@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.71 and v13.40, respectively
 - Added PHP 8.6 support
+- Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 
 ## 6.1.0
 ##### 2026-11-06

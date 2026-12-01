@@ -61,7 +61,8 @@ class Translation extends Model implements TranslationContract
             'language' => $language,
             'name' => $translatedAttributes['name'] ?? null,
             'slug' => $translatedAttributes['slug'] ?? null,
-            'fields' => Arr::except($translatedAttributes, ['name', 'slug']),
+            'is_published' => (bool) ($translatedAttributes['is_published'] ?? true),
+            'fields' => Arr::except($translatedAttributes, ['name', 'slug', 'is_published']),
         ]);
     }
 

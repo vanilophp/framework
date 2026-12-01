@@ -229,4 +229,19 @@ class TranslationTest extends TestCase
         $this->assertFalse($translation->is_published);
         $this->assertNull($translation->getTranslatedField('is_published'));
     }
+
+    #[Test] public function it_is_possible_to_pass_the_is_published_field_to_create_for_model_and_it_applies_to_the_record()
+    {
+        $product = Product::create(['name' => 'Kneipp Rücken & Nacken Balsam', 'slug' => 'kneipp-balsam']);
+        $translation = Translation::createForModel($product, 'hu', ['name' => 'Kneipp nyak és hátkrém', 'slug' => 'kneipp-krem', 'is_published' => false])->fresh();
+
+        $this->assertFalse($translation->is_published);
+        $this->assertNull($translation->getTranslatedField('is_published'));
+
+        $this->assertEquals('Kneipp nyak és hátkrém', $translation->getName());
+        $this->assertEquals('Kneipp nyak és hátkrém', $translation->name);
+
+        $this->assertEquals('kneipp-krem', $translation->getSlug());
+        $this->assertEquals('kneipp-krem', $translation->slug);
+    }
 }
