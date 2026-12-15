@@ -22,7 +22,7 @@
         "konekt/concord": "^1.16",
         "konekt/enum": "^4.2",
         "konekt/laravel-migration-compatibility": "^1.6",
-        "laravel/framework": "^12.71|^13.40",
+        "laravel/framework": "^12.77|^13.46",
         "vanilo/contracts": "^6.1",
         "vanilo/support": "^6.1"
     },

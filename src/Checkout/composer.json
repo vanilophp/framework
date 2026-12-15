@@ -20,7 +20,7 @@
         "php": "^8.4",
         "konekt/concord": "^1.16",
         "konekt/enum": "^4.2",
-        "laravel/framework": "^12.71|^13.40",
+        "laravel/framework": "^12.77|^13.46",
         "vanilo/support": "^6.1",
         "vanilo/adjustments": "^6.1"
     },
