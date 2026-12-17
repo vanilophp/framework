@@ -22,6 +22,7 @@ use Vanilo\Adjustments\Models\AdjustmentTypeProxy;
 use Vanilo\Adjustments\Support\HasWriteableTitleAndDescription;
 use Vanilo\Adjustments\Support\IsLockable;
 use Vanilo\Adjustments\Support\IsNotIncluded;
+use Vanilo\Adjustments\Support\ItemTaxes;
 use Vanilo\Cart\Contracts\Cart;
 use Vanilo\Checkout\Facades\Checkout;
 
@@ -35,7 +36,8 @@ class PaymentDependentShippingFee implements Adjuster
 
     public function __construct(
         private array $prices,
-        private ?float $freeThreshold = null
+        private ?float $freeThreshold = null,
+        private bool $thresholdExcludesTaxes = false,
     ) {
     }
 
@@ -43,7 +45,7 @@ class PaymentDependentShippingFee implements Adjuster
     {
         $data = $adjustment->getData();
 
-        return new self($data['prices'] ?? [], $data['freeThreshold'] ?? null);
+        return new self($data['prices'] ?? [], $data['freeThreshold'] ?? null, (bool) ($data['thresholdExcludesTaxes'] ?? false));
     }
 
     public function createAdjustment(Adjustable $adjustable): Adjustment
@@ -62,7 +64,8 @@ class PaymentDependentShippingFee implements Adjuster
 
     private function calculateAmount(Adjustable $adjustable): float
     {
-        if (null !== $this->freeThreshold && $adjustable->preAdjustmentTotal() >= $this->freeThreshold) {
+        $itemsTotal = $adjustable->preAdjustmentTotal() - ($this->thresholdExcludesTaxes ? ItemTaxes::totalOf($adjustable) : 0);
+        if (null !== $this->freeThreshold && $itemsTotal >= $this->freeThreshold) {
             return 0;
         }
 
@@ -96,7 +99,7 @@ class PaymentDependentShippingFee implements Adjuster
             'origin' => null,
             'title' => $this->getTitle(),
             'description' => $this->getDescription(),
-            'data' => ['prices' => $this->prices, 'freeThreshold' => $this->freeThreshold],
+            'data' => ['prices' => $this->prices, 'freeThreshold' => $this->freeThreshold, 'thresholdExcludesTaxes' => $this->thresholdExcludesTaxes],
             'amount' => $this->calculateAmount($adjustable),
             'is_locked' => $this->isLocked(),
             'is_included' => $this->isIncluded(),

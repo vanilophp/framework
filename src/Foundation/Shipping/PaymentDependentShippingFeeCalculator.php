@@ -16,8 +16,6 @@ namespace Vanilo\Foundation\Shipping;
 
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
-use Vanilo\Contracts\Buyable;
-use Vanilo\Contracts\CheckoutSubject;
 use Vanilo\Shipment\Contracts\ShippingFeeCalculator;
 use Vanilo\Shipment\Exceptions\InvalidShippingConfigurationException;
 use Vanilo\Shipment\Models\ShippingFee;
@@ -25,6 +23,8 @@ use Vanilo\Support\Dto\DetailedAmount;
 
 class PaymentDependentShippingFeeCalculator implements ShippingFeeCalculator
 {
+    use DeterminesTheThresholdBase;
+
     public const ID = 'payment_dependent_fee';
 
     public static function getName(): string
@@ -36,7 +36,7 @@ class PaymentDependentShippingFeeCalculator implements ShippingFeeCalculator
     {
         [$prices, $freeThreshold] = $this->toParameters($configuration);
 
-        $adjuster = new PaymentDependentShippingFee($prices, $freeThreshold);
+        $adjuster = new PaymentDependentShippingFee($prices, $freeThreshold, $this->thresholdsExcludeTaxes());
         $adjuster->setTitle($configuration['title'] ?? __('Shipping fee'));
 
         return $adjuster;
@@ -94,23 +94,6 @@ class PaymentDependentShippingFeeCalculator implements ShippingFeeCalculator
         $freeThreshold = is_null($freeThreshold) ? null : floatval($freeThreshold);
 
         return [$prices, $freeThreshold];
-    }
-
-    private function itemsTotal(?object $subject): ?float
-    {
-        if (null === $subject) {
-            return null;
-        }
-
-        if (method_exists($subject, 'itemsTotal')) {
-            return $subject->itemsTotal();
-        } elseif ($subject instanceof CheckoutSubject) {
-            return $subject->getItems()->sum('total');
-        } elseif ($subject instanceof Buyable) {
-            return $subject->getPrice();
-        }
-
-        return null;
     }
 
     private function getPrice(array $prices, ?object $subject): array

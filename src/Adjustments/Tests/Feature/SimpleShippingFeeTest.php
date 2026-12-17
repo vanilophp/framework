@@ -16,6 +16,8 @@ namespace Vanilo\Adjustments\Tests\Feature;
 
 use PHPUnit\Framework\Attributes\Test;
 use Vanilo\Adjustments\Adjusters\SimpleShippingFee;
+use Vanilo\Adjustments\Adjusters\SimpleTax;
+use Vanilo\Adjustments\Models\AdjustmentType;
 use Vanilo\Adjustments\Tests\Examples\Order;
 use Vanilo\Adjustments\Tests\TestCase;
 
@@ -47,5 +49,49 @@ class SimpleShippingFeeTest extends TestCase
         $order->adjustments()->create(new SimpleShippingFee(5, 49));
 
         $this->assertEquals(0, $order->adjustments()->total());
+    }
+
+    #[Test] public function by_default_the_non_included_taxes_count_towards_the_free_threshold()
+    {
+        $order = Order::create(['items_total' => 45]);
+        $order->adjustments()->create(new SimpleTax(19, false));
+        $order->adjustments()->create(new SimpleShippingFee(5, 50));
+
+        $this->assertEquals(0, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
+        $this->assertFalse($order->adjustments()->byType(AdjustmentType::SHIPPING())->first()->getData('thresholdExcludesTaxes'));
+    }
+
+    #[Test] public function the_non_included_taxes_can_be_excluded_from_the_free_threshold()
+    {
+        $order = Order::create(['items_total' => 45]);
+        $order->adjustments()->create(new SimpleTax(19, false));
+        $order->adjustments()->create(new SimpleShippingFee(5, 50, true));
+
+        $this->assertEquals(5, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
+        $this->assertTrue($order->adjustments()->byType(AdjustmentType::SHIPPING())->first()->getData('thresholdExcludesTaxes'));
+    }
+
+    #[Test] public function the_tax_exclusion_setting_is_preserved_when_the_adjustment_gets_recalculated()
+    {
+        $order = Order::create(['items_total' => 45]);
+        $order->adjustments()->create(new SimpleTax(19, false));
+        $order->adjustments()->create(new SimpleShippingFee(5, 50, true));
+
+        $order->recalculateAdjustments();
+
+        $this->assertEquals(5, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
+    }
+
+    #[Test] public function existing_adjustments_without_the_tax_exclusion_setting_keep_counting_the_taxes_towards_the_threshold()
+    {
+        $order = Order::create(['items_total' => 45]);
+        $order->adjustments()->create(new SimpleTax(19, false));
+        $order->adjustments()->create(new SimpleShippingFee(5, 50));
+        $adjustment = $order->adjustments()->byType(AdjustmentType::SHIPPING())->first();
+        $adjustment->update(['data' => ['amount' => 5, 'freeThreshold' => 50], 'amount' => 5]);
+
+        $order->recalculateAdjustments();
+
+        $this->assertEquals(0, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
     }
 }

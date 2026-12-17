@@ -22,6 +22,7 @@ use Vanilo\Adjustments\Models\AdjustmentTypeProxy;
 use Vanilo\Adjustments\Support\HasWriteableTitleAndDescription;
 use Vanilo\Adjustments\Support\IsLockable;
 use Vanilo\Adjustments\Support\IsNotIncluded;
+use Vanilo\Adjustments\Support\ItemTaxes;
 
 final class DiscountableShippingFee implements Adjuster
 {
@@ -36,6 +37,7 @@ final class DiscountableShippingFee implements Adjuster
         private ?float $freeThreshold = null,
         private ?float $discountedThreshold = null,
         private ?float $discountedAmount = null,
+        private bool $thresholdExcludesTaxes = false,
     ) {
     }
 
@@ -48,6 +50,7 @@ final class DiscountableShippingFee implements Adjuster
             $data['freeThreshold'] ?? null,
             $data['discountedThreshold'] ?? null,
             $data['discountedAmount'] ?? null,
+            (bool) ($data['thresholdExcludesTaxes'] ?? false),
         );
     }
 
@@ -67,7 +70,10 @@ final class DiscountableShippingFee implements Adjuster
 
     private function calculateAmount(Adjustable $adjustable): float
     {
-        $priceWithoutShippingFees = $adjustable->preAdjustmentTotal() + $adjustable->adjustments()->exceptTypes(AdjustmentTypeProxy::SHIPPING())->total();
+        $priceWithoutShippingFees = match ($this->thresholdExcludesTaxes) {
+            false => $adjustable->preAdjustmentTotal() + $adjustable->adjustments()->exceptTypes(AdjustmentTypeProxy::SHIPPING())->total(),
+            true => $this->totalWithoutShippingFeesAndTaxes($adjustable),
+        };
 
         if (null !== $this->freeThreshold && $priceWithoutShippingFees >= $this->freeThreshold) {
             return 0;
@@ -76,6 +82,17 @@ final class DiscountableShippingFee implements Adjuster
         }
 
         return $this->amount;
+    }
+
+    private function totalWithoutShippingFeesAndTaxes(Adjustable $adjustable): float
+    {
+        $adjustments = $adjustable->adjustments();
+
+        return $adjustable->preAdjustmentTotal()
+            - ItemTaxes::totalOf($adjustable)
+            + $adjustments->total()
+            - $adjustments->byType(AdjustmentTypeProxy::SHIPPING())->total()
+            - $adjustments->byType(AdjustmentTypeProxy::TAX())->total();
     }
 
     private function getModelAttributes(Adjustable $adjustable): array
@@ -91,6 +108,7 @@ final class DiscountableShippingFee implements Adjuster
                 'freeThreshold' => $this->freeThreshold,
                 'discountedThreshold' => $this->discountedThreshold,
                 'discountedAmount' => $this->discountedAmount,
+                'thresholdExcludesTaxes' => $this->thresholdExcludesTaxes,
             ],
             'amount' => $this->calculateAmount($adjustable),
             'is_locked' => $this->isLocked(),

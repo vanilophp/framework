@@ -51,4 +51,6 @@ return [
         ],
     ],
     'use_shipping_lines' => false,
+    // Exclude the taxes added on top of the item prices (e.g. VAT in a net-priced shop) when evaluating the free/discounted shipping thresholds
+    'shipping_thresholds_exclude_taxes' => false,
 ];

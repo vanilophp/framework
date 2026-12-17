@@ -8,6 +8,8 @@
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
+- Added the support for net-based thresholds to the `SimpleShippingFee` adjuster
+- Added the `ItemTaxes` helper class that sums the non-included tax adjustments of the items of an adjustable
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion 
 
 ## 6.1.0
