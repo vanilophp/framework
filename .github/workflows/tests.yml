@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         php: [ '8.4', '8.5', '8.6' ]
-        laravel: [ '12.77', '13.46' ]
+        laravel: [ '12.77', '13.46', '13.48' ]
         exclude:
           - php: '8.6'
             laravel: '12.77'
