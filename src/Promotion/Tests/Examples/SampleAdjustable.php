@@ -41,7 +41,7 @@ class SampleAdjustable implements Adjustable, CheckoutSubject
 
     public function adjustmentsRelation(): MorphMany
     {
-        // TODO: Implement adjustmentsRelation() method.
+        //
     }
 
     public function getItems(): Collection

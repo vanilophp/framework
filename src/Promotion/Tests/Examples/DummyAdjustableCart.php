@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Vanilo\Adjustments\Contracts\Adjustable;
 use Vanilo\Adjustments\Contracts\AdjustmentCollection;
+use Vanilo\Adjustments\Support\ArrayAdjustmentCollection;
 use Vanilo\Cart\Contracts\Cart;
 use Vanilo\Cart\Contracts\CartItem;
 use Vanilo\Cart\Contracts\CartState;
@@ -30,22 +31,22 @@ class DummyAdjustableCart implements Cart, Adjustable
 
     public function invalidateAdjustments(): void
     {
-        // TODO: Implement invalidateAdjustments() method.
+        //
     }
 
     public function adjustments(): AdjustmentCollection
     {
-        // TODO: Implement adjustments() method.
+        return new ArrayAdjustmentCollection($this);
     }
 
     public function adjustmentsRelation(): MorphMany
     {
-        // TODO: Implement adjustmentsRelation() method.
+        //
     }
 
     public function recalculateAdjustments(): void
     {
-        // TODO: Implement recalculateAdjustments() method.
+        //
     }
 
     public function getState(): ?CartState
@@ -63,17 +64,17 @@ class DummyAdjustableCart implements Cart, Adjustable
 
     public function addSubItem(CartItem $parent, Buyable $product, float|int $qty = 1, array $params = []): CartItem
     {
-        // TODO: Implement addSubItem() method.
+        //
     }
 
     public function removeItem(CartItem $item): void
     {
-        // TODO: Implement removeItem() method.
+        //
     }
 
     public function removeProduct(Buyable $product): void
     {
-        // TODO: Implement removeProduct() method.
+        //
     }
 
     public function clear(): void
@@ -88,12 +89,12 @@ class DummyAdjustableCart implements Cart, Adjustable
 
     public function getUser(): ?Authenticatable
     {
-        // TODO: Implement getUser() method.
+        return null;
     }
 
     public function setUser(int|Authenticatable|string|null $user): void
     {
-        // TODO: Implement setUser() method.
+        //
     }
 
     public function getItems(): Collection
@@ -108,11 +109,11 @@ class DummyAdjustableCart implements Cart, Adjustable
 
     public function itemsTotal(): float
     {
-        // TODO: Implement itemsTotal() method.
+        return 0;
     }
 
     public function total(): float
     {
-        // TODO: Implement total() method.
+        return 0;
     }
 }

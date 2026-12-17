@@ -37,7 +37,7 @@ class DummyCartItem implements CartItem, Adjustable
 
     public function invalidateAdjustments(): void
     {
-        // TODO: Implement invalidateAdjustments() method.
+        //
     }
 
     public function adjustments(): AdjustmentCollection
@@ -47,17 +47,17 @@ class DummyCartItem implements CartItem, Adjustable
 
     public function adjustmentsRelation(): MorphMany
     {
-        // TODO: Implement adjustmentsRelation() method.
+        //
     }
 
     public function recalculateAdjustments(): void
     {
-        // TODO: Implement recalculateAdjustments() method.
+        //
     }
 
     public function getBuyable(): Buyable
     {
-        // TODO: Implement getBuyable() method.
+        //
     }
 
     public function isShippable(): ?bool
@@ -92,26 +92,26 @@ class DummyCartItem implements CartItem, Adjustable
 
     public function total(): float
     {
-        // TODO: Implement total() method.
+        //
     }
 
     public function configuration(): ?array
     {
-        // TODO: Implement configuration() method.
+        //
     }
 
     public function hasConfiguration(): bool
     {
-        // TODO: Implement hasConfiguration() method.
+        //
     }
 
     public function doesntHaveConfiguration(): bool
     {
-        // TODO: Implement doesntHaveConfiguration() method.
+        //
     }
 
     public function getConfigurationSchema(): ?Schematized
     {
-        // TODO: Implement getConfigurationSchema() method.
+        //
     }
 }

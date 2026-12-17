@@ -21,16 +21,16 @@ class NthOrderRule implements PromotionRuleType
 
     public function isPassing(object $subject, array $configuration): bool
     {
-        // TODO: Implement isPassing() method.
+        //
     }
 
     public function getSchema(): Schema
     {
-        // TODO: Implement getSchema() method.
+        //
     }
 
     public function getSchemaSample(?array $mergeWith = null): array
     {
-        // TODO: Implement getSchemaSample() method.
+        //
     }
 }

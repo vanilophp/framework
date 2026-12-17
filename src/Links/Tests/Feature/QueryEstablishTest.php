@@ -167,6 +167,4 @@ class QueryEstablishTest extends TestCase
         $this->loadMigrationsFrom(dirname(__DIR__) . '/migrations_of_property_module');
         parent::setUpDatabase($app);
     }
-
-    // @todo test and implement ->group() alternative
 }

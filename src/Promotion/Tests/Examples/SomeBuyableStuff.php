@@ -44,46 +44,46 @@ class SomeBuyableStuff implements Buyable
 
     public function addSale(Carbon $date, float|int $units = 1): void
     {
-        // TODO: Implement addSale() method.
+        //
     }
 
     public function removeSale(float|int $units = 1): void
     {
-        // TODO: Implement removeSale() method.
+        //
     }
 
     public function morphTypeName(): string
     {
-        // TODO: Implement morphTypeName() method.
+        //
     }
 
     public function hasImage(): bool
     {
-        // TODO: Implement hasImage() method.
+        //
     }
 
     public function imageCount(): int
     {
-        // TODO: Implement imageCount() method.
+        //
     }
 
     public function getThumbnailUrl(): ?string
     {
-        // TODO: Implement getThumbnailUrl() method.
+        //
     }
 
     public function getThumbnailUrls(): Collection
     {
-        // TODO: Implement getThumbnailUrls() method.
+        //
     }
 
     public function getImageUrl(string $variant = ''): ?string
     {
-        // TODO: Implement getImageUrl() method.
+        //
     }
 
     public function getImageUrls(string $variant = ''): Collection
     {
-        // TODO: Implement getImageUrls() method.
+        //
     }
 }

@@ -21,27 +21,27 @@ class DummyCart implements Cart
 
     public function addItem(Buyable $product, float|int $qty = 1, array $params = [], bool $forceNewItem = false): CartItem
     {
-        // TODO: Implement addItem() method.
+        //
     }
 
     public function addSubItem(CartItem $parent, Buyable $product, float|int $qty = 1, array $params = []): CartItem
     {
-        // TODO: Implement addSubItem() method.
+        //
     }
 
     public function removeItem(CartItem $item): void
     {
-        // TODO: Implement removeItem() method.
+        //
     }
 
     public function removeProduct(Buyable $product): void
     {
-        // TODO: Implement removeProduct() method.
+        //
     }
 
     public function clear(): void
     {
-        // TODO: Implement clear() method.
+        //
     }
 
     public function itemCount(): int
@@ -51,12 +51,12 @@ class DummyCart implements Cart
 
     public function getUser(): ?Authenticatable
     {
-        // TODO: Implement getUser() method.
+        //
     }
 
     public function setUser(int|Authenticatable|string|null $user): void
     {
-        // TODO: Implement setUser() method.
+        //
     }
 
     public function getState(): ?CartState
@@ -81,6 +81,6 @@ class DummyCart implements Cart
 
     public function total(): float
     {
-        // TODO: Implement total() method.
+        //
     }
 }

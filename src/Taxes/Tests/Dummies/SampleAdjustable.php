@@ -7,6 +7,7 @@ namespace Vanilo\Taxes\Tests\Dummies;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Vanilo\Adjustments\Contracts\Adjustable;
 use Vanilo\Adjustments\Contracts\AdjustmentCollection;
+use Vanilo\Adjustments\Support\ArrayAdjustmentCollection;
 
 class SampleAdjustable implements Adjustable
 {
@@ -27,21 +28,21 @@ class SampleAdjustable implements Adjustable
 
     public function invalidateAdjustments(): void
     {
-        // TODO: Implement invalidateAdjustments() method.
+        //
     }
 
     public function adjustments(): AdjustmentCollection
     {
-        // TODO: Implement adjustments() method.
+        return new ArrayAdjustmentCollection($this);
     }
 
     public function adjustmentsRelation(): MorphMany
     {
-        // TODO: Implement adjustmentsRelation() method.
+        //
     }
 
     public function recalculateAdjustments(): void
     {
-        // TODO: Implement recalculateAdjustments() method.
+        //
     }
 }
