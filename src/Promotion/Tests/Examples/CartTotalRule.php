@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Vanilo\Promotion\Tests\Examples;
 
-use Nette\Schema\Elements\Structure;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
 use Vanilo\Promotion\Contracts\PromotionRuleType;
