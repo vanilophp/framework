@@ -23,8 +23,8 @@
         "konekt/enum": "^4.2",
         "konekt/laravel-migration-compatibility": "^1.6",
         "laravel/framework": "^12.77|^13.46",
-        "vanilo/contracts": "^6.1",
-        "vanilo/support": "^6.1"
+        "vanilo/contracts": "^6.2",
+        "vanilo/support": "^6.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^11.0|^12.0",
