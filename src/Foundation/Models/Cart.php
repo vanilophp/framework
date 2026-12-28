@@ -14,12 +14,23 @@ declare(strict_types=1);
 
 namespace Vanilo\Foundation\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Vanilo\Adjustments\Contracts\Adjustable;
 use Vanilo\Adjustments\Models\AdjustmentTypeProxy;
 use Vanilo\Adjustments\Support\HasAdjustmentsViaRelation;
 use Vanilo\Adjustments\Support\RecalculatesAdjustments;
 use Vanilo\Cart\Models\Cart as BaseCart;
+use Vanilo\Channel\Contracts\Channel as ChannelContract;
+use Vanilo\Channel\Models\ChannelProxy;
 
+/**
+ * @property int|null $channel_id
+ *
+ * @property null|ChannelContract $channel
+ *
+ * @method static Builder inChannel(ChannelContract|string|int $channel)
+ */
 class Cart extends BaseCart implements Adjustable
 {
     use HasAdjustmentsViaRelation;
@@ -63,5 +74,15 @@ class Cart extends BaseCart implements Adjustable
     public function promotionAdjustmentsTotal(): float
     {
         return $this->adjustments()->byType(AdjustmentTypeProxy::PROMOTION())->total();
+    }
+
+    public function channel(): BelongsTo
+    {
+        return $this->belongsTo(ChannelProxy::modelClass());
+    }
+
+    public function scopeInChannel(Builder $query, ChannelContract|string|int $channel): Builder
+    {
+        return $query->where('channel_id', $channel instanceof ChannelContract ? $channel->id : $channel);
     }
 }

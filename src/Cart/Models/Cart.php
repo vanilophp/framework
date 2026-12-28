@@ -18,6 +18,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Konekt\Enum\Eloquent\CastsEnums;
 use Vanilo\Cart\Contracts\Cart as CartContract;
@@ -26,6 +27,14 @@ use Vanilo\Cart\Contracts\CartState as CartStateContract;
 use Vanilo\Cart\Exceptions\InvalidCartConfigurationException;
 use Vanilo\Contracts\Buyable;
 
+/**
+ * @property-read int $id
+ * @property int|null $user_id
+ * @property \Vanilo\Cart\Contracts\CartState $state
+ * @property-read Carbon $created_at
+ * @property-read Carbon $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Vanilo\Cart\Contracts\CartItem[] $items
+ */
 class Cart extends Model implements CartContract
 {
     use CastsEnums;
