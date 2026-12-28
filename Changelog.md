@@ -16,7 +16,7 @@
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
 - Added the `EmbeddedTaxDeductionCalculator` (`embedded_tax_deduction`) that deducts the tax contained in gross prices
 - Added the support for net-based thresholds to the `SimpleShippingFee` adjuster
-- Added the `ItemTaxes` helper class that sums the non-included tax adjustments of the items of an adjustable
+- Added the `ItemTaxes` helper class that sums the taxes that are added on top of the prices of the items of an adjustable
 - Added the `foundation.shipping_thresholds_exclude_taxes` config option (default: `false`). When enabled, the built-in shipping fee calculators compare the items total without the taxes
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7

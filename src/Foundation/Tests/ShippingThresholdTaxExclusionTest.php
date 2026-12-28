@@ -14,10 +14,15 @@ declare(strict_types=1);
 
 namespace Vanilo\Foundation\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Vanilo\Adjustments\Adjusters\EmbeddedTaxDeduction;
+use Vanilo\Adjustments\Adjusters\SimpleDiscount;
+use Vanilo\Adjustments\Adjusters\SimpleTax;
 use Vanilo\Adjustments\Models\AdjustmentType;
 use Vanilo\Cart\Facades\Cart;
 use Vanilo\Checkout\Facades\Checkout;
+use Vanilo\Foundation\Models\Cart as CartModel;
 use Vanilo\Foundation\Shipping\DiscountableShippingFeeCalculator;
 use Vanilo\Foundation\Shipping\FlatFeeCalculator;
 use Vanilo\Foundation\Shipping\PaymentDependentShippingFeeCalculator;
@@ -158,6 +163,83 @@ class ShippingThresholdTaxExclusionTest extends TestCase
         $this->selectShippingMethod(FlatFeeCalculator::ID, $configuration);
         $this->assertEquals(0, $this->shippingAdjustmentAmount());
         $this->assertEquals(0, (new FlatFeeCalculator())->calculate(Checkout::getFacadeRoot(), $configuration)->amount()->getValue());
+    }
+
+    /**
+     * Each item is a [price, adjusters] pair
+     */
+    public static function taxScenarios(): array
+    {
+        $taxOnTop = new SimpleTax(19, false);
+        $includedTax = new SimpleTax(19, true);
+        $deduction = new EmbeddedTaxDeduction(19);
+
+        return [
+            'net price with tax on top' => [[[100, [$taxOnTop]]], [], 100],
+            'discounted net price with tax on top' => [[[100, [new SimpleDiscount(20), $taxOnTop]]], [], 80],
+            'net price without tax' => [[[100, []]], [], 100],
+            'net price with the tax added, then deducted' => [[[100, [$taxOnTop, $deduction]]], [], 100],
+            'gross price with included tax' => [[[119, [$includedTax]]], [], 119],
+            'gross price with tax deduction' => [[[119, [$deduction]]], [], 100],
+            'net and tax deducted gross items together' => [[[100, [$taxOnTop]], [119, [$deduction]]], [], 200],
+            'net price with tax on top of the cart' => [[[100, []]], [$taxOnTop], 100],
+            'gross price with tax deduction on the cart' => [[[119, []]], [$deduction], 100],
+            'net price with tax on the item, deducted on the cart' => [[[100, [$taxOnTop]]], [$deduction], 100],
+        ];
+    }
+
+    /** The calculators' estimates are based on the items only */
+    public static function itemTaxScenarios(): array
+    {
+        return array_filter(self::taxScenarios(), fn (array $scenario) => [] === $scenario[1]);
+    }
+
+    #[Test] #[DataProvider('taxScenarios')] public function the_adjusters_compare_the_total_without_taxes_to_the_threshold(array $items, array $cartAdjusters, float $expected)
+    {
+        config(['vanilo.foundation.shipping_thresholds_exclude_taxes' => true]);
+        $cart = $this->createCart($items, $cartAdjusters);
+
+        foreach ([FlatFeeCalculator::class, DiscountableShippingFeeCalculator::class] as $calculator) {
+            $reached = (new $calculator())->getAdjuster(['cost' => 5, 'free_threshold' => $expected]);
+            $missed = (new $calculator())->getAdjuster(['cost' => 5, 'free_threshold' => $expected + 0.01]);
+
+            $this->assertEquals(0, $reached->createAdjustment($cart)->getAmount(), $calculator);
+            $this->assertEquals(5, $missed->createAdjustment($cart)->getAmount(), $calculator);
+        }
+    }
+
+    #[Test] #[DataProvider('itemTaxScenarios')] public function the_calculators_compare_the_items_total_without_taxes_to_the_threshold(array $items, array $cartAdjusters, float $expected)
+    {
+        config(['vanilo.foundation.shipping_thresholds_exclude_taxes' => true]);
+        $cart = $this->createCart($items);
+
+        foreach ([
+            FlatFeeCalculator::class => ['cost' => 5],
+            DiscountableShippingFeeCalculator::class => ['cost' => 5],
+            PaymentDependentShippingFeeCalculator::class => ['prices' => ['default' => 5]],
+        ] as $class => $configuration) {
+            $calculator = new $class();
+
+            $this->assertEquals(0, $calculator->calculate($cart, $configuration + ['free_threshold' => $expected])->amount()->getValue(), $class);
+            $this->assertEquals(5, $calculator->calculate($cart, $configuration + ['free_threshold' => $expected + 0.01])->amount()->getValue(), $class);
+        }
+    }
+
+    private function createCart(array $items, array $cartAdjusters = []): CartModel
+    {
+        $cart = CartModel::create([]);
+        foreach ($items as [$price, $adjusters]) {
+            $item = $cart->addItem(ProductFactory::new()->create(['price' => $price]));
+            foreach ($adjusters as $adjuster) {
+                $item->fresh()->adjustments()->create($adjuster);
+            }
+        }
+
+        foreach ($cartAdjusters as $adjuster) {
+            $cart->fresh()->adjustments()->create($adjuster);
+        }
+
+        return $cart->fresh();
     }
 
     private function addNetItemToTheCart(float $price): void

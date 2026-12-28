@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Vanilo\Adjustments\Tests\Feature;
 
 use PHPUnit\Framework\Attributes\Test;
+use Vanilo\Adjustments\Adjusters\EmbeddedTaxDeduction;
 use Vanilo\Adjustments\Adjusters\SimpleShippingFee;
 use Vanilo\Adjustments\Adjusters\SimpleTax;
 use Vanilo\Adjustments\Models\AdjustmentType;
@@ -69,6 +70,15 @@ class SimpleShippingFeeTest extends TestCase
 
         $this->assertEquals(5, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
         $this->assertTrue($order->adjustments()->byType(AdjustmentType::SHIPPING())->first()->getData('thresholdExcludesTaxes'));
+    }
+
+    #[Test] public function tax_deductions_do_not_get_added_back_when_the_taxes_are_excluded_from_the_free_threshold()
+    {
+        $order = Order::create(['items_total' => 119]);
+        $order->adjustments()->create(new EmbeddedTaxDeduction(19));
+        $order->adjustments()->create(new SimpleShippingFee(5, 110, true));
+
+        $this->assertEquals(5, $order->adjustments()->byType(AdjustmentType::SHIPPING())->total());
     }
 
     #[Test] public function the_tax_exclusion_setting_is_preserved_when_the_adjustment_gets_recalculated()

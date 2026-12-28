@@ -87,12 +87,12 @@ final class DiscountableShippingFee implements Adjuster
     private function totalWithoutShippingFeesAndTaxes(Adjustable $adjustable): float
     {
         $adjustments = $adjustable->adjustments();
+        $taxes = ItemTaxes::totalOf($adjustable) + $adjustments->byType(AdjustmentTypeProxy::TAX())->total();
 
         return $adjustable->preAdjustmentTotal()
-            - ItemTaxes::totalOf($adjustable)
             + $adjustments->total()
             - $adjustments->byType(AdjustmentTypeProxy::SHIPPING())->total()
-            - $adjustments->byType(AdjustmentTypeProxy::TAX())->total();
+            - max(0, $taxes); // Negative means a tax deduction from gross prices, thus there's no tax left to exclude
     }
 
     private function getModelAttributes(Adjustable $adjustable): array

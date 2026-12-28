@@ -20,9 +20,10 @@ use Vanilo\Adjustments\Models\AdjustmentTypeProxy;
 final class ItemTaxes
 {
     /**
-     * Returns the sum of the tax adjustments of the subject's items that aren't included
-     * in the item prices, i.e., the taxes that get added on top of the net prices. It
-     * returns zero if the subject has no items, or if its items aren't adjustable.
+     * Returns the sum of the taxes that get added on top of the (net) prices of the subject's items.
+     * Taxes that are included in the prices don't count, and neither do the tax deductions from gross
+     * prices, since the total of such an item is already free of taxes. It returns zero if the subject
+     * has no items, or if its items aren't adjustable.
      */
     public static function totalOf(?object $subject): float
     {
@@ -33,7 +34,11 @@ final class ItemTaxes
         $result = 0.0;
         foreach ($subject->getItems() ?? [] as $item) {
             if ($item instanceof Adjustable) {
-                $result += $item->adjustments()->byType(AdjustmentTypeProxy::TAX())->total();
+                $taxes = $item->adjustments()->byType(AdjustmentTypeProxy::TAX())->total();
+                // Having the same sign means that the tax increases the price. The opposite is a deduction
+                if ($taxes * $item->preAdjustmentTotal() > 0) {
+                    $result += $taxes;
+                }
             }
         }
 
