@@ -8,6 +8,7 @@
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
 - Added the `channel_id` field to carts (foundation) and the possibility to scope carts by channel (opt-in)
+- Added the `ChannelContext` interface and its default implementation to the Channel module, that tells which channel (if any) the application is operating in. It stores the channel id in Laravel's Context
 - Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
 - Added the support for net-based thresholds to the `SimpleShippingFee` adjuster

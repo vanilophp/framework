@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
+- Added the `ChannelContext` interface and its default implementation, that tells which channel (if any) the application is operating in
 
 ## 6.1.0
 ##### 2026-11-06
