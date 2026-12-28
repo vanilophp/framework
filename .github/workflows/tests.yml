@@ -18,6 +18,8 @@ jobs:
         exclude:
           - php: '8.6'
             laravel: '12.77'
+          - php: '8.6'
+            laravel: '12.78'
     name: PHP ${{ matrix.php }} Laravel ${{ matrix.laravel }}
     steps:
       - name: Checkout
