@@ -7,7 +7,8 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
-- Deprecated the `DeductiveTaxCalculator` - will be removed in Vanilo 7
+- Added the `EmbeddedTaxDeductionCalculator` (`embedded_tax_deduction`) that deducts the tax contained in gross prices
+- Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
 
 ## 6.1.0
 ##### 2026-11-06

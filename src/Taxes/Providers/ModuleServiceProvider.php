@@ -17,6 +17,7 @@ namespace Vanilo\Taxes\Providers;
 use Konekt\Concord\BaseModuleServiceProvider;
 use Vanilo\Taxes\Calculators\DeductiveTaxCalculator;
 use Vanilo\Taxes\Calculators\DefaultTaxCalculator;
+use Vanilo\Taxes\Calculators\EmbeddedTaxDeductionCalculator;
 use Vanilo\Taxes\Calculators\NullTaxCalculator;
 use Vanilo\Taxes\Contracts\TaxEngineDriver;
 use Vanilo\Taxes\Drivers\SimpleTaxEngineDriver;
@@ -48,5 +49,6 @@ class ModuleServiceProvider extends BaseModuleServiceProvider
         TaxCalculators::add('none', NullTaxCalculator::class);
         TaxCalculators::add('default', DefaultTaxCalculator::class);
         TaxCalculators::add('deductive', DeductiveTaxCalculator::class);
+        TaxCalculators::add('embedded_tax_deduction', EmbeddedTaxDeductionCalculator::class);
     }
 }

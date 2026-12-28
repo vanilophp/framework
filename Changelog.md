@@ -14,11 +14,12 @@
 - Changed the Foundation `OrderFactory::createFromCheckout()` method to copy the channel of the cart to the order
 - Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
+- Added the `EmbeddedTaxDeductionCalculator` (`embedded_tax_deduction`) that deducts the tax contained in gross prices
 - Added the support for net-based thresholds to the `SimpleShippingFee` adjuster
 - Added the `ItemTaxes` helper class that sums the non-included tax adjustments of the items of an adjustable
 - Added the `foundation.shipping_thresholds_exclude_taxes` config option (default: `false`). When enabled, the built-in shipping fee calculators compare the items total without the taxes
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
-- Deprecated the `DeductiveTaxCalculator` - will be removed in Vanilo 7
+- Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
 - Fixed the missing Snapshot module from Foundation's box configuration
 - Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)
 

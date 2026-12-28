@@ -22,7 +22,7 @@ use Vanilo\Contracts\DetailedAmount;
 use Vanilo\Support\Dto\DetailedAmount as DetailedAmountDto;
 use Vanilo\Taxes\Contracts\TaxCalculator;
 
-/** @deprecated will be removed in Vanilo 7 */
+/** @deprecated as of Vanilo v6.2.0. Use the EmbeddedTaxDeductionCalculator instead. Will be removed in Vanilo 7 */
 class DeductiveTaxCalculator implements TaxCalculator
 {
     public static function getName(): string
