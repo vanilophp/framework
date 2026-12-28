@@ -94,7 +94,7 @@ class TaxEngineManager
             return;
         }
 
-        throw new InvalidArgumentException("Can not register the [{$name}] Tax engine driver, since the passed driver is neither callable, nor a `TaxRateResolver` class");
+        throw new InvalidArgumentException("Can not register the [{$name}] Tax engine driver, since the passed driver is neither callable, nor a `TaxEngineDriver` class");
     }
 
     public function dropResolvedInstances(): void
