@@ -22,6 +22,7 @@ use Vanilo\Adjustments\Support\HasAdjustmentsViaRelation;
 use Vanilo\Adjustments\Support\RecalculatesAdjustments;
 use Vanilo\Cart\Models\Cart as BaseCart;
 use Vanilo\Channel\Contracts\Channel as ChannelContract;
+use Vanilo\Channel\Contracts\ChannelContext;
 use Vanilo\Channel\Models\ChannelProxy;
 
 /**
@@ -84,5 +85,22 @@ class Cart extends BaseCart implements Adjustable
     public function scopeInChannel(Builder $query, ChannelContract|string|int $channel): Builder
     {
         return $query->where('channel_id', $channel instanceof ChannelContract ? $channel->id : $channel);
+    }
+
+    /**
+     * Prevents restoring/merging the carts of the user across channels. If there is no
+     * current channel (the id is null), then only the carts without a channel will match
+     */
+    public function scopeRestorableForUser($query, $user)
+    {
+        return parent::scopeRestorableForUser($query, $user)
+            ->where('channel_id', app(ChannelContext::class)->id());
+    }
+
+    protected static function booted()
+    {
+        static::creating(function (self $cart) {
+            $cart->channel_id ??= app(ChannelContext::class)->id();
+        });
     }
 }

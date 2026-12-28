@@ -185,6 +185,14 @@ class Cart extends Model implements CartContract
         return $query->where('user_id', is_object($user) ? $user->id : $user);
     }
 
+    /**
+     * The carts of the user that can be restored to, or merged with the cart in the current session
+     */
+    public function scopeRestorableForUser($query, $user)
+    {
+        return $query->ofUser($user)->actives();
+    }
+
     protected function resolveCartItem(Buyable $buyable, array $parameters): ?CartItemContract
     {
         /** @var Collection $existingCartItems */

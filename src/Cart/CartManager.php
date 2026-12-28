@@ -218,7 +218,7 @@ class CartManager implements CartManagerContract
 
     public function restoreLastActiveCart($user): void
     {
-        $lastActiveCart = CartProxy::ofUser($user)->actives()->latest()->first();
+        $lastActiveCart = CartProxy::restorableForUser($user)->latest()->first();
 
         if ($lastActiveCart) {
             $this->setCartModel($lastActiveCart);
@@ -228,7 +228,7 @@ class CartManager implements CartManagerContract
 
     public function mergeLastActiveCartWithSessionCart($user): void
     {
-        $query = CartProxy::ofUser($user)->actives();
+        $query = CartProxy::restorableForUser($user);
         if ($currentCartId = $this->getCartId()) {
             $query->where('id', '!=', $currentCartId);
         }

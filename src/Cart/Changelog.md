@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
+- Added the `restorableForUser` scope to the Cart model, that defines which carts can be restored/merged when the user logs in
 
 ## 6.1.0
 ##### 2026-11-06
