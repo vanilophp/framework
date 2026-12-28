@@ -9,6 +9,8 @@
 - Added PHP 8.6 support
 - Added the `channel_id` field to carts (foundation) and the possibility to scope carts by channel (opt-in)
 - Added the `ChannelContext` interface and its default implementation to the Channel module, that tells which channel (if any) the application is operating in. It stores the channel id in Laravel's Context
+- Added the `restorableForUser` scope to the Cart model, that defines which carts can be restored/merged when the user logs in
+- Changed the Foundation cart: new carts get assigned to the channel in the `ChannelContext` (if any), and only the user's carts from the same channel get restored/merged on login. If there is no current channel, then only the carts without a channel
 - Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
 - Added the support for net-based thresholds to the `SimpleShippingFee` adjuster
