@@ -17,6 +17,7 @@ namespace Vanilo\Foundation\Factories;
 use Illuminate\Support\Arr;
 use Vanilo\Adjustments\Contracts\Adjustable;
 use Vanilo\Adjustments\Contracts\AdjustmentCollection;
+use Vanilo\Cart\Contracts\CartManager;
 use Vanilo\Checkout\Contracts\Checkout;
 use Vanilo\Contracts\CheckoutSubject;
 use Vanilo\Contracts\Configurable;
@@ -31,16 +32,20 @@ class OrderFactory extends BaseOrderFactory
 
     public function createFromCheckout(Checkout $checkout)
     {
+        $cart = $checkout->getCart();
+        $cartModel = $cart instanceof CartManager ? $cart->model() : $cart;
+
         $orderData = [
             'billpayer' => $checkout->getBillpayer()->toArray(),
             'shippingAddress' => $checkout->getShippingAddress()->toArray(),
             'shipping_method_id' => $checkout->getShippingMethodId(),
             'payment_method_id' => $checkout->getPaymentMethodId(),
+            'channel_id' => $cartModel->channel_id ?? null,
         ];
 
-        $items = $this->convertCartItemsToDataArray($checkout->getCart());
+        $items = $this->convertCartItemsToDataArray($cart);
 
-        $this->sourceAdjustments = $checkout->getCart()->adjustments();
+        $this->sourceAdjustments = $cart->adjustments();
 
         return $this->createFromDataArray($orderData, $items, $this->copyAdjustmentsHook(...), $this->copyItemAdjustmentsHook(...));
     }

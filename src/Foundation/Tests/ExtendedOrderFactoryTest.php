@@ -18,8 +18,11 @@ use Konekt\Address\Models\Country;
 use PHPUnit\Framework\Attributes\Test;
 use Vanilo\Adjustments\Models\AdjustmentType;
 use Vanilo\Cart\Facades\Cart;
+use Vanilo\Channel\Contracts\ChannelContext;
 use Vanilo\Checkout\Facades\Checkout;
 use Vanilo\Foundation\Factories\OrderFactory;
+use Vanilo\Foundation\Models\Cart as CartModel;
+use Vanilo\Foundation\Models\Channel;
 use Vanilo\Foundation\Models\Order;
 use Vanilo\Foundation\Shipping\FlatFeeCalculator;
 use Vanilo\Foundation\Tests\Factories\AddressFactory;
@@ -96,6 +99,54 @@ class ExtendedOrderFactoryTest extends TestCase
         $item3 = $order->getItems()->where('product_id', $product3->id)->first();
         $this->assertEquals($item1->id, $item2->parent_id);
         $this->assertNull($item3->parent_id);
+    }
+
+    #[Test] public function the_order_gets_the_channel_of_the_cart()
+    {
+        $channel = Channel::create(['name' => 'Web']);
+        app(ChannelContext::class)->set($channel);
+        Cart::addItem(ProductFactory::new()->create());
+        Checkout::setCart(Cart::getFacadeRoot());
+        $this->completeCheckout($this->shippingMethod()->id);
+
+        // The cart's channel is what matters, not the one that is current when creating the order
+        app(ChannelContext::class)->forget();
+        $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
+
+        $this->assertEquals($channel->id, $order->fresh()->channel_id);
+    }
+
+    #[Test] public function the_order_gets_the_channel_of_the_cart_if_the_checkout_contains_the_cart_model()
+    {
+        $channel = Channel::create(['name' => 'Web']);
+        $cart = CartModel::create(['channel_id' => $channel->id]);
+        $cart->addItem(ProductFactory::new()->create());
+        Checkout::setCart($cart);
+        $this->completeCheckout($this->shippingMethod()->id);
+
+        $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
+
+        $this->assertEquals($channel->id, $order->fresh()->channel_id);
+    }
+
+    #[Test] public function the_order_has_no_channel_if_the_cart_has_no_channel()
+    {
+        Cart::addItem(ProductFactory::new()->create());
+        Checkout::setCart(Cart::getFacadeRoot());
+        $this->completeCheckout($this->shippingMethod()->id);
+
+        $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
+
+        $this->assertNull($order->fresh()->channel_id);
+    }
+
+    private function shippingMethod(): ShippingMethod
+    {
+        return ShippingMethod::create([
+            'name' => 'Delivery to your Door',
+            'calculator' => FlatFeeCalculator::ID,
+            'configuration' => ['cost' => 5],
+        ]);
     }
 
     private function completeCheckout(int $useShippingMethodId): void
