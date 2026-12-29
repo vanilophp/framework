@@ -18,6 +18,7 @@ use Illuminate\Support\Arr;
 use Vanilo\Adjustments\Contracts\Adjustable;
 use Vanilo\Adjustments\Contracts\AdjustmentCollection;
 use Vanilo\Cart\Contracts\CartManager;
+use Vanilo\Channel\Contracts\ChannelContext;
 use Vanilo\Checkout\Contracts\Checkout;
 use Vanilo\Contracts\CheckoutSubject;
 use Vanilo\Contracts\Configurable;
@@ -29,6 +30,16 @@ use Vanilo\Order\Factories\OrderFactory as BaseOrderFactory;
 class OrderFactory extends BaseOrderFactory
 {
     protected ?AdjustmentCollection $sourceAdjustments = null;
+
+    public function createFromDataArray(array $data, array $items, callable|array|null $hooks = null, callable|array|null $itemHooks = null): Order
+    {
+        if (!isset($data['channel_id']) && app(ChannelContext::class)?->exists()) {
+            $data['channel_id'] = app(ChannelContext::class)->id();
+        }
+
+        return parent::createFromDataArray($data, $items, $hooks, $itemHooks);
+    }
+
 
     public function createFromCheckout(Checkout $checkout)
     {
