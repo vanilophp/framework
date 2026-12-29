@@ -13,6 +13,8 @@ jobs:
         exclude:
           - php: '8.6'
             laravel: '12.77'
+          - php: '8.6'
+            laravel: '12.78'
     name: PHP ${{ matrix.php }} Laravel ${{ matrix.laravel }}
     steps:
       - name: Checkout
@@ -23,6 +25,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, json, sqlite3
           tools: composer:v2
+          coverage: none
       - name: Lock Laravel Version
         run: composer require "illuminate/support:${{ matrix.laravel }}.*" --no-update -v && composer require "illuminate/console:${{ matrix.laravel }}.*" --no-update -v
       - name: Composer Install
