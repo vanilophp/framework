@@ -40,7 +40,6 @@ class OrderFactory extends BaseOrderFactory
         return parent::createFromDataArray($data, $items, $hooks, $itemHooks);
     }
 
-
     public function createFromCheckout(Checkout $checkout)
     {
         $cart = $checkout->getCart();
