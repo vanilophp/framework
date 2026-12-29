@@ -21,8 +21,10 @@ use Vanilo\Order\Contracts\OrderNumberGenerator;
 /**
  * Generates a time + random based hash.
  *
- * It's good for most of the use cases, but it's uniqueness is not
- * solid in cases when you have to generate >100 numbers per second
+ * It never returns the same number twice within the same PHP process.
+ *
+ * It's good for most of the use cases, but its uniqueness is not solid
+ * across parallel processes that generate >100 numbers per second
  *
  * Setting high_variance to true significantly decreases the chance
  * of possible duplicates, but they are theoretically possible.
@@ -37,6 +39,12 @@ class TimeHashGenerator implements OrderNumberGenerator
     protected Carbon|string $startBaseDate = '2000-01-01';
 
     protected bool $uppercase = true;
+
+    /** The second (unix timestamp) the $issuedNumbers belong to */
+    private static ?int $issuedAt = null;
+
+    /** @var array<string, true> The numbers this process has generated in the $issuedAt second */
+    private static array $issuedNumbers = [];
 
     public function __construct(
         ?bool $highVariance = null,
@@ -103,22 +111,10 @@ class TimeHashGenerator implements OrderNumberGenerator
      */
     public function generateNumber(Order $order = null): string
     {
-        $date = Carbon::now();
-
-        $number = sprintf(
-            '%s-%s-%s%s%s',
-            $this->getYearAndDayHash($date),
-            str_pad(base_convert((string) (int) $date->secondsSinceMidnight(), 10, 36), 4, '0', STR_PAD_LEFT),
-            str_pad(base_convert((string) $this->getRapidMicroNumber(), 10, 36), 2, '0', STR_PAD_LEFT),
-            base_convert((string) random_int(0, 35), 10, 36), //always one char
-            ((string) $this->getSlowMicroNumber())[0]
-        );
-
-        if ($this->highVariance) {
-            $number .= '-'
-                . str_pad(base_convert((string) $this->getSlowMicroNumber(), 10, 36), 2, '0', STR_PAD_LEFT)
-                . str_pad(base_convert((string) mt_rand(0, 1295), 10, 36), 2, '0', STR_PAD_LEFT);
-        }
+        do {
+            $date = Carbon::now();
+            $number = $this->assembleNumber($date);
+        } while (!$this->markAsIssued($number, $date));
 
         return $this->uppercase ? strtoupper($number) : $number;
     }
@@ -148,6 +144,46 @@ class TimeHashGenerator implements OrderNumberGenerator
         $n = (int) (fmod((float) microtime(), 1) * 1000);
 
         return $n;
+    }
+
+    private function assembleNumber(Carbon $date): string
+    {
+        $number = sprintf(
+            '%s-%s-%s%s%s',
+            $this->getYearAndDayHash($date),
+            str_pad(base_convert((string) (int) $date->secondsSinceMidnight(), 10, 36), 4, '0', STR_PAD_LEFT),
+            str_pad(base_convert((string) $this->getRapidMicroNumber(), 10, 36), 2, '0', STR_PAD_LEFT),
+            base_convert((string) random_int(0, 35), 10, 36), //always one char
+            ((string) $this->getSlowMicroNumber())[0]
+        );
+
+        if ($this->highVariance) {
+            $number .= '-'
+                . str_pad(base_convert((string) $this->getSlowMicroNumber(), 10, 36), 2, '0', STR_PAD_LEFT)
+                . str_pad(base_convert((string) mt_rand(0, 1295), 10, 36), 2, '0', STR_PAD_LEFT);
+        }
+
+        return $number;
+    }
+
+    /**
+     * Returns false if this process has already generated the same number.
+     * Numbers contain the second, so it's enough to remember the ones from the current second
+     */
+    private function markAsIssued(string $number, Carbon $date): bool
+    {
+        if (self::$issuedAt !== $date->getTimestamp()) {
+            self::$issuedAt = $date->getTimestamp();
+            self::$issuedNumbers = [];
+        }
+
+        if (isset(self::$issuedNumbers[$number])) {
+            return false;
+        }
+
+        self::$issuedNumbers[$number] = true;
+
+        return true;
     }
 
     private function config(string $key, mixed $default = null): mixed

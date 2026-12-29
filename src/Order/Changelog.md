@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
+- Fixed the possibility of generating duplicate order numbers with the `TimeHashGenerator` within the same PHP process
 
 ## 6.1.0
 ##### 2026-11-06

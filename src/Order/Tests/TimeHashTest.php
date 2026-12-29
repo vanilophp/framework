@@ -69,6 +69,18 @@ class TimeHashTest extends TestCaseWithoutDB
         $this->assertEquals(count($numbers), count(array_unique($numbers)));
     }
 
+    #[Test] public function it_never_repeats_a_number_within_the_same_second_even_across_generator_instances()
+    {
+        Carbon::setTestNow('2026-12-29 10:00:00');
+
+        $numbers = [];
+        for ($i = 0; $i < 5000; $i++) {
+            $numbers[] = (new TimeHashGenerator())->generateNumber();
+        }
+
+        $this->assertCount(5000, array_unique($numbers));
+    }
+
     #[Test] public function number_length_is_14_if_the_extra_digit_is_enabled()
     {
         $generator = new TimeHashGenerator(uppercase: true, extraDigit: true);

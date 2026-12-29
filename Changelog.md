@@ -21,6 +21,7 @@
 - Added the `foundation.shipping_thresholds_exclude_taxes` config option (default: `false`). When enabled, the built-in shipping fee calculators compare the items total without the taxes
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
+- Fixed the possibility of generating duplicate order numbers with the `TimeHashGenerator` within the same PHP process
 - Fixed the missing Snapshot module from Foundation's box configuration
 - Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)
 
