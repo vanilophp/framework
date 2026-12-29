@@ -63,19 +63,19 @@ class MergeCartsTest extends TestCase
         Cart::addItem($product2, 1);
         Cart::addItem($product3, 1);
         $this->assertCount(2, Cart::getItems());
-        $names = Cart::getItems()->map->product->pluck('name');
-        $this->assertNotContains($product1->name, $names);
-        $this->assertContains($product2->name, $names);
-        $this->assertContains($product3->name, $names);
+        $ids = Cart::getItems()->map->product->pluck('id');
+        $this->assertNotContains($product1->id, $ids);
+        $this->assertContains($product2->id, $ids);
+        $this->assertContains($product3->id, $ids);
 
         $this->be($user);
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Cart::isNotEmpty());
         $this->assertCount(3, Cart::getItems());
-        $names = Cart::getItems()->map->product->pluck('name');
-        $this->assertContains($product1->name, $names);
-        $this->assertContains($product2->name, $names);
-        $this->assertContains($product3->name, $names);
+        $ids = Cart::getItems()->map->product->pluck('id');
+        $this->assertContains($product1->id, $ids);
+        $this->assertContains($product2->id, $ids);
+        $this->assertContains($product3->id, $ids);
     }
 
     #[Test] public function cart_will_not_be_merged_if_config_option_is_not_enabled()
@@ -106,18 +106,18 @@ class MergeCartsTest extends TestCase
         Cart::addItem($product2, 1);
         Cart::addItem($product3, 1);
         $this->assertCount(2, Cart::getItems());
-        $names = Cart::getItems()->map->product->pluck('name');
-        $this->assertNotContains($product1->name, $names);
-        $this->assertContains($product2->name, $names);
-        $this->assertContains($product3->name, $names);
+        $ids = Cart::getItems()->map->product->pluck('id');
+        $this->assertNotContains($product1->id, $ids);
+        $this->assertContains($product2->id, $ids);
+        $this->assertContains($product3->id, $ids);
 
         $this->be($user);
         $this->assertAuthenticatedAs($user);
         $this->assertTrue(Cart::isNotEmpty());
         $this->assertCount(2, Cart::getItems());
-        $names = Cart::getItems()->map->product->pluck('name');
-        $this->assertNotContains($product1->name, $names);
-        $this->assertContains($product2->name, $names);
-        $this->assertContains($product3->name, $names);
+        $ids = Cart::getItems()->map->product->pluck('id');
+        $this->assertNotContains($product1->id, $ids);
+        $this->assertContains($product2->id, $ids);
+        $this->assertContains($product3->id, $ids);
     }
 }
