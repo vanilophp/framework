@@ -129,7 +129,7 @@ class ExtendedOrderFactoryTest extends TestCase
         $this->assertEquals($channel->id, $order->fresh()->channel_id);
     }
 
-    #[Test] public function the_order_has_no_channel_if_the_cart_has_no_channel()
+    #[Test] public function the_order_has_no_channel_if_neither_the_cart_has_one_nor_there_is_a_current_channel()
     {
         Cart::addItem(ProductFactory::new()->create());
         Checkout::setCart(Cart::getFacadeRoot());
@@ -138,6 +138,70 @@ class ExtendedOrderFactoryTest extends TestCase
         $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
 
         $this->assertNull($order->fresh()->channel_id);
+    }
+
+    #[Test] public function the_order_gets_the_current_channel_if_the_cart_has_no_channel()
+    {
+        Cart::addItem(ProductFactory::new()->create());
+        Checkout::setCart(Cart::getFacadeRoot());
+        $this->completeCheckout($this->shippingMethod()->id);
+        $this->assertNull(Cart::model()->channel_id);
+
+        $channel = Channel::create(['name' => 'Web']);
+        app(ChannelContext::class)->set($channel);
+        $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
+
+        $this->assertEquals($channel->id, $order->fresh()->channel_id);
+    }
+
+    #[Test] public function the_channel_of_the_cart_takes_precedence_over_the_current_channel()
+    {
+        $web = Channel::create(['name' => 'Web']);
+        $cart = CartModel::create(['channel_id' => $web->id]);
+        $cart->addItem(ProductFactory::new()->create());
+        Checkout::setCart($cart);
+        $this->completeCheckout($this->shippingMethod()->id);
+
+        app(ChannelContext::class)->set(Channel::create(['name' => 'POS']));
+        $order = (new OrderFactory(new NanoIdGenerator()))->createFromCheckout(Checkout::getFacadeRoot());
+
+        $this->assertEquals($web->id, $order->fresh()->channel_id);
+    }
+
+    #[Test] public function orders_created_from_a_data_array_get_the_current_channel_if_no_channel_was_passed()
+    {
+        $channel = Channel::create(['name' => 'Web']);
+        app(ChannelContext::class)->set($channel);
+
+        $this->assertEquals($channel->id, $this->createOrderFromDataArray([])->channel_id);
+    }
+
+    #[Test] public function orders_created_from_a_data_array_have_no_channel_if_there_is_no_current_channel_and_none_was_passed()
+    {
+        $this->assertNull($this->createOrderFromDataArray([])->channel_id);
+    }
+
+    #[Test] public function the_channel_passed_in_the_data_array_takes_precedence_over_the_current_channel()
+    {
+        $web = Channel::create(['name' => 'Web']);
+        $pos = Channel::create(['name' => 'POS']);
+        app(ChannelContext::class)->set($web);
+
+        $this->assertEquals($pos->id, $this->createOrderFromDataArray(['channel_id' => $pos->id])->channel_id);
+    }
+
+    #[Test] public function passing_null_as_channel_in_the_data_array_creates_an_order_without_a_channel_even_if_there_is_a_current_channel()
+    {
+        app(ChannelContext::class)->set(Channel::create(['name' => 'Web']));
+
+        $this->assertNull($this->createOrderFromDataArray(['channel_id' => null])->channel_id);
+    }
+
+    private function createOrderFromDataArray(array $data): Order
+    {
+        return (new OrderFactory(new NanoIdGenerator()))
+            ->createFromDataArray($data, [['product' => ProductFactory::new()->create()]])
+            ->fresh();
     }
 
     private function shippingMethod(): ShippingMethod

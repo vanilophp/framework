@@ -12,7 +12,7 @@
 - Added the overridden `createFromDataArray()` method to Foundation's `OrderFactory` which taps into it and sets the order's channel id from the context if not explicitly passed in the data array
 - Added the `restorableForUser` scope to the Cart model, that defines which carts can be restored/merged when the user logs in
 - Changed the Foundation cart: new carts get assigned to the channel in the `ChannelContext` (if any), and only the user's carts from the same channel get restored/merged on login. If there is no current channel, then only the carts without a channel. Existing carts have no channel, thus they won't be restored/merged within a channel
-- Changed the Foundation `OrderFactory::createFromCheckout()` method to copy the channel of the cart to the order
+- Changed the Foundation `OrderFactory::createFromCheckout()` method to copy the channel of the cart to the order with fallback to the `ChannelContext` (if any)
 - Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
 - Added the `EmbeddedTaxDeductionCalculator` (`embedded_tax_deduction`) that deducts the tax contained in gross prices

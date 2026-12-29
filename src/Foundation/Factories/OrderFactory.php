@@ -33,7 +33,7 @@ class OrderFactory extends BaseOrderFactory
 
     public function createFromDataArray(array $data, array $items, callable|array|null $hooks = null, callable|array|null $itemHooks = null): Order
     {
-        if (!isset($data['channel_id']) && app(ChannelContext::class)?->exists()) {
+        if (!array_key_exists('channel_id', $data)) {
             $data['channel_id'] = app(ChannelContext::class)->id();
         }
 
@@ -50,7 +50,7 @@ class OrderFactory extends BaseOrderFactory
             'shippingAddress' => $checkout->getShippingAddress()->toArray(),
             'shipping_method_id' => $checkout->getShippingMethodId(),
             'payment_method_id' => $checkout->getPaymentMethodId(),
-            'channel_id' => $cartModel->channel_id ?? null,
+            'channel_id' => $cartModel->channel_id ?? app(ChannelContext::class)->id(),
         ];
 
         $items = $this->convertCartItemsToDataArray($cart);
