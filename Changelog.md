@@ -11,8 +11,10 @@
 - Added the `ChannelContext` interface and its default implementation to the Channel module, that tells which channel (if any) the application is operating in. It stores the channel id in Laravel's Context
 - Added the overridden `createFromDataArray()` method to Foundation's `OrderFactory` which taps into it and sets the order's channel id from the context if not explicitly passed in the data array
 - Added the `restorableForUser` scope to the Cart model, that defines which carts can be restored/merged when the user logs in
+- Added the `InvalidCartItemQuantityException` that gets thrown when attempting to save a cart item with a negative quantity
 - Changed the Foundation cart: new carts get assigned to the channel in the `ChannelContext` (if any), and only the user's carts from the same channel get restored/merged on login. If there is no current channel, then only the carts without a channel. Existing carts have no channel, thus they won't be restored/merged within a channel
 - Changed the Foundation `OrderFactory::createFromCheckout()` method to copy the channel of the cart to the order with fallback to the `ChannelContext` (if any)
+- Changed the merging of carts on login to skip the items with a quantity below 1
 - Added the possibility to pass the `is_published` field as an attribute to `Translation::createForModel()` and set it on the model, and not as the `fields.is_published`
 - Added the `EmbeddedTaxDeduction` adjuster with the aim of applying tax deductions to gross priced items
 - Added the `EmbeddedTaxDeductionCalculator` (`embedded_tax_deduction`) that deducts the tax contained in gross prices
@@ -21,6 +23,7 @@
 - Added the `foundation.shipping_thresholds_exclude_taxes` config option (default: `false`). When enabled, the built-in shipping fee calculators compare the items total without the taxes
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
+- Fixed the possibility of having cart items with negative quantities, which decreased the cart total
 - Fixed the possibility of generating duplicate order numbers with the `TimeHashGenerator` within the same PHP process
 - Fixed the missing Snapshot module from Foundation's box configuration
 - Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)

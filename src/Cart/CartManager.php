@@ -237,6 +237,10 @@ class CartManager implements CartManagerContract
         if ($lastActiveCart = $query->latest()->first()) {
             /** @var CartItem $item */
             foreach ($lastActiveCart->getItems() as $item) {
+                if ($item->getQuantity() < 1) {
+                    continue;
+                }
+
                 $this->addItem($item->getBuyable(), $item->getQuantity());
             }
 

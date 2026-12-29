@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Vanilo\Cart\Contracts\Cart;
 use Vanilo\Cart\Contracts\CartItem as CartItemContract;
+use Vanilo\Cart\Exceptions\InvalidCartItemQuantityException;
 use Vanilo\Contracts\Buyable;
 use Vanilo\Support\Traits\ConfigurableModel;
 use Vanilo\Support\Traits\ConfigurationHasNoSchema;
@@ -156,5 +157,19 @@ class CartItem extends Model implements CartItemContract
             ['product_id', '=', $product->getId()],
             ['product_type', '=', $product->morphTypeName()]
         ]);
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saving(function (self $item) {
+            // Only check when the quantity changes, so that items that already have a negative quantity remain manageable
+            if ($item->isDirty('quantity') && $item->quantity < 0) {
+                throw new InvalidCartItemQuantityException(
+                    sprintf('The quantity of a cart item can not be negative, `%s` given', $item->quantity)
+                );
+            }
+        });
     }
 }

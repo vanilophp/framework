@@ -80,7 +80,8 @@ class Cart extends Model implements CartContract
         };
 
         if (null !== $item) {
-            $item->quantity += $qty;
+            // Items saved by earlier versions may have a negative quantity; treat them as zero
+            $item->quantity = max($item->quantity, 0) + $qty;
             $item->save();
         } else {
             $item = $this->items()->create(

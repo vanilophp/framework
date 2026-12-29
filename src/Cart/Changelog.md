@@ -8,6 +8,9 @@
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
 - Added the `restorableForUser` scope to the Cart model, that defines which carts can be restored/merged when the user logs in
+- Added the `InvalidCartItemQuantityException` that gets thrown when attempting to save a cart item with a negative quantity
+- Changed the merging of carts on login to skip the items with a quantity below 1
+- Fixed the possibility of having cart items with negative quantities, which decreased the cart total
 
 ## 6.1.0
 ##### 2026-11-06
