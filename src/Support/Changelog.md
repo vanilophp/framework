@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
+- Added the `ShippingWeight` utility class that tells the weight of a checkout, cart, order or product
 
 ## 6.1.0
 ##### 2026-11-06

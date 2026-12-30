@@ -7,6 +7,7 @@
 
 - Changed the minimum Laravel versions to v12.77 and v13.46, respectively
 - Added PHP 8.6 support
+- Fixed the `weight()` method of the checkout, which ignored the weight of the products and the item quantities. It is the total weight of the cart now, without the items that are explicitly not shippable. If the cart items have a custom `weight` attribute, then it takes precedence over the weight of the product, and it is the weight of a single piece
 
 ## 6.1.0
 ##### 2026-11-06

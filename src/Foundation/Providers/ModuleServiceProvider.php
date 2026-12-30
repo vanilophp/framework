@@ -52,6 +52,8 @@ use Vanilo\Foundation\Shipping\DiscountableShippingFeeCalculator;
 use Vanilo\Foundation\Shipping\FlatFeeCalculator;
 use Vanilo\Foundation\Shipping\PaymentDependentShippingFee;
 use Vanilo\Foundation\Shipping\PaymentDependentShippingFeeCalculator;
+use Vanilo\Foundation\Shipping\WeightBasedShippingFee;
+use Vanilo\Foundation\Shipping\WeightBasedShippingFeeCalculator;
 use Vanilo\MasterProduct\Contracts\MasterProduct as MasterProductContract;
 use Vanilo\MasterProduct\Contracts\MasterProductVariant as MasterProductVariantContract;
 use Vanilo\MasterProduct\Models\MasterProductProxy;
@@ -123,8 +125,10 @@ class ModuleServiceProvider extends BaseBoxServiceProvider
         ShippingFeeCalculators::register(FlatFeeCalculator::ID, FlatFeeCalculator::class);
         ShippingFeeCalculators::register(PaymentDependentShippingFeeCalculator::ID, PaymentDependentShippingFeeCalculator::class);
         ShippingFeeCalculators::register(DiscountableShippingFeeCalculator::ID, DiscountableShippingFeeCalculator::class);
+        ShippingFeeCalculators::register(WeightBasedShippingFeeCalculator::ID, WeightBasedShippingFeeCalculator::class);
         AdjusterAliases::add(PaymentDependentShippingFee::ALIAS, PaymentDependentShippingFee::class);
         AdjusterAliases::add(DiscountableShippingFee::ALIAS, DiscountableShippingFee::class);
+        AdjusterAliases::add(WeightBasedShippingFee::ALIAS, WeightBasedShippingFee::class);
 
         // Use the foundation's extended order factory
         $this->app->bind(OrderFactoryContract::class, OrderFactory::class);

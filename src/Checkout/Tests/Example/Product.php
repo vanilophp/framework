@@ -26,11 +26,14 @@ class Product implements Buyable
 
     public $price;
 
-    public function __construct($id, $name, $price)
+    public $weight;
+
+    public function __construct($id, $name, $price, $weight = null)
     {
         $this->id = $id;
         $this->name = $name;
         $this->price = $price;
+        $this->weight = $weight;
     }
 
     public function getId(): int|string

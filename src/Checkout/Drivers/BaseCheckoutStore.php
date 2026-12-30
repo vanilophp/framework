@@ -33,6 +33,7 @@ use Vanilo\Contracts\Billpayer;
 use Vanilo\Contracts\CheckoutSubject;
 use Vanilo\Contracts\CheckoutSubjectItem;
 use Vanilo\Contracts\Dimension;
+use Vanilo\Support\Utils\ShippingWeight;
 
 abstract class BaseCheckoutStore implements CheckoutStore
 {
@@ -221,7 +222,7 @@ abstract class BaseCheckoutStore implements CheckoutStore
 
     public function weight(): float
     {
-        return floatval($this->getCart()->getItems()->sum('weight'));
+        return ShippingWeight::of($this->getCart()) ?? 0.0;
     }
 
     public function weightUnit(): string
