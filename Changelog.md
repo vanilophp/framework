@@ -29,6 +29,7 @@
 - Fixed the possibility of having cart items with negative quantities, which decreased the cart total
 - Fixed the possibility of generating duplicate order numbers with the `TimeHashGenerator` within the same PHP process
 - Fixed the `weight()` method of the checkout, which ignored the weight of the products and the item quantities
+- Fixed the inverted "at least one product has to match" shipping category condition in the `ShippingCategoryChecker`: methods were offered if no product matched, and weren't if two or more did
 - Fixed the missing Snapshot module from Foundation's box configuration
 - Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)
 

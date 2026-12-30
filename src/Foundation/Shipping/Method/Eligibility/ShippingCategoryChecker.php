@@ -33,7 +33,7 @@ class ShippingCategoryChecker implements Checker
 
         return match ($method->getShippingCategoryMatchingCondition()->value()) {
             ShippingCategoryMatchingCondition::NONE => 0 === $itemsWithSelectedCategory,
-            ShippingCategoryMatchingCondition::AT_LEAST_ONE => 1 >= $itemsWithSelectedCategory,
+            ShippingCategoryMatchingCondition::AT_LEAST_ONE => 1 <= $itemsWithSelectedCategory,
             ShippingCategoryMatchingCondition::ALL => $itemsWithSelectedCategory === $itemCount,
             default => true,
         };

@@ -79,6 +79,25 @@ class AvailableShippingMethodsTest extends TestCase
         $this->assertOffered(['Benelux only', 'Worldwide'], $this->availableShippingMethods()->withoutZoneCheck());
     }
 
+    #[Test] public function methods_requiring_at_least_one_product_of_a_category_are_offered_if_one_or_more_products_match()
+    {
+        $bulky = ShippingCategoryFactory::new()->create();
+        ShippingMethod::create([
+            'name' => 'Freight',
+            'shipping_category_id' => $bulky->id,
+            'shipping_category_matching_condition' => ShippingCategoryMatchingCondition::AT_LEAST_ONE,
+        ]);
+
+        $this->putInTheCheckout(ProductFactory::new()->create());
+        $this->assertOffered([]);
+
+        $this->putInTheCheckout(ProductFactory::new()->create(['shipping_category_id' => $bulky->id]));
+        $this->assertOffered(['Freight']);
+
+        $this->putInTheCheckout(ProductFactory::new()->create(['shipping_category_id' => $bulky->id]));
+        $this->assertOffered(['Freight']);
+    }
+
     #[Test] public function the_category_check_can_be_turned_off()
     {
         $fragile = ShippingCategoryFactory::new()->create();
