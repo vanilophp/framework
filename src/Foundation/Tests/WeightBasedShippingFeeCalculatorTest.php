@@ -119,6 +119,15 @@ class WeightBasedShippingFeeCalculatorTest extends TestCaseWithoutDB
         $this->assertFinalFee(6.99, $this->calculate(9, $ranges));
     }
 
+    #[Test] public function the_keys_of_the_ranges_do_not_matter()
+    {
+        // The admin panel shows lists as {"0": {...}, "1": {...}}, so deleting a range leaves a gap in the keys
+        $ranges = json_decode('{"0": {"min": 0, "max": 1, "price": 4.99}, "2": {"min": 1, "max": 5, "price": 9.99}}', true);
+
+        $this->assertFinalFee(4.99, $this->calculate(1, $ranges));
+        $this->assertFinalFee(9.99, $this->calculate(5, $ranges));
+    }
+
     #[Test] public function the_adjuster_gets_the_title_from_the_configuration()
     {
         $calculator = new WeightBasedShippingFeeCalculator();

@@ -65,7 +65,7 @@ class WeightBasedShippingFeeCalculator implements ShippingFeeCalculator
     {
         return Expect::structure([
             'title' => Expect::string(__('Shipping fee'))->nullable(),
-            'ranges' => Expect::listOf(
+            'ranges' => Expect::arrayOf(
                 Expect::structure([
                     'min' => Expect::type('numeric')->required(),
                     'max' => Expect::type('numeric')->nullable(),
