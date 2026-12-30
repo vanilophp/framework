@@ -26,7 +26,7 @@ use Vanilo\Taxes\Contracts\TaxEngineDriver;
 use Vanilo\Taxes\Contracts\TaxRate;
 use Vanilo\Taxes\Exceptions\InvalidTaxConfigurationException;
 
-/** @todo Check in v6 if this class can be made a Registry from konekt/xtend */
+/** @todo Check in Vanilo 7 if this class can be made a Registry from konekt/xtend */
 class TaxEngineManager
 {
     public const NULL_DRIVER = 'none';

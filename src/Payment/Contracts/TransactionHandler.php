@@ -19,7 +19,7 @@ namespace Vanilo\Payment\Contracts;
  */
 interface TransactionHandler
 {
-    /** @todo Move this to the Gateway in v5 along with all future supports<Feature> methods */
+    /** @todo Move this to the Gateway in Vanilo 7 along with all future supports<Feature> methods */
     public function supportsRefunds(): bool;
 
     public function supportsRetry(): bool;
