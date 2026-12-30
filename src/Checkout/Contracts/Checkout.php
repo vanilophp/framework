@@ -93,7 +93,7 @@ interface Checkout extends Shippable, ArrayAccess
     /**
      * Update checkout data with an array of attributes
      *
-     * @deprecated Will be removed in Vanilo 6
+     * @deprecated Will be removed in Vanilo 7
      *
      * @param array $data
      */

@@ -18,7 +18,7 @@ use Vanilo\Contracts\Configurable;
 
 interface Carrier extends Configurable
 {
-    /** @deprecated Use getName() instead. This method will be removed in v6.0 */
+    /** @deprecated Use getName() instead. This method will be removed in Vanilo 7 */
     public function name(): string;
 
     public function getName(): string;
