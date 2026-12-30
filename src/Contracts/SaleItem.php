@@ -6,7 +6,7 @@ namespace Vanilo\Contracts;
 
 interface SaleItem extends Configurable
 {
-    /** @todo make this nullable in Vanilo 6. There can be cases where the buyable is deleted at the time of the retrieval */
+    /** @todo make this nullable in Vanilo 7. There can be cases where the buyable is deleted at the time of the retrieval */
     public function getBuyable(): Buyable;
 
     public function getName(): string;
