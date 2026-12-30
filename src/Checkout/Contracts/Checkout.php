@@ -78,7 +78,7 @@ interface Checkout extends Shippable, ArrayAccess
 
     public function setTaxesAmount(float|DetailedAmount $amount): void;
 
-    /** Add these methods in v5 to the interface (their implementations exist since v4.2):
+    /** Add these methods in Vanilo 7 to the interface (their implementations exist since v4.2):
      * public function addCoupon(string $couponCode): void;
      * public function removeCoupon(string $couponCode): void;
      * public function hasCoupon(string $couponCode): bool;
@@ -93,7 +93,7 @@ interface Checkout extends Shippable, ArrayAccess
     /**
      * Update checkout data with an array of attributes
      *
-     * @deprecated Will be removed in Vanilo 6
+     * @deprecated Will be removed in Vanilo 7
      *
      * @param array $data
      */

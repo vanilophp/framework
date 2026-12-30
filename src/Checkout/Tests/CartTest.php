@@ -73,4 +73,24 @@ class CartTest extends TestCase
 
         $this->assertCount(2, Checkout::getCart()->getItems());
     }
+
+    #[Test] public function checkout_weight_is_the_total_weight_of_the_products_in_the_cart()
+    {
+        $cart = new Cart();
+
+        Checkout::setCart($cart);
+        $this->assertEquals(0, Checkout::weight());
+
+        $cart->addItem(new Product(3, 'Dumbbell', 29, 7.5), 2);
+        $this->assertEquals(15, Checkout::weight());
+
+        $cart->addItem(new Product(4, 'Yoga Mat', 19, 1.1));
+        $cart->addItem($this->productNormal2018);
+        $this->assertEquals(16.1, Checkout::weight());
+    }
+
+    #[Test] public function checkout_weight_is_zero_if_there_is_no_cart()
+    {
+        $this->assertEquals(0, Checkout::weight());
+    }
 }

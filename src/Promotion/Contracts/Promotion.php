@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 use Vanilo\Promotion\Models\PromotionStatus;
 
 /**
- * @todo v6 interface candidates:
+ * @todo Vanilo 7 interface candidates:
  *
  * @method static Collection getAvailableOnes(bool $includeCouponBasedOnes = false)
  * @method static Collection getAvailableWithoutCoupon()

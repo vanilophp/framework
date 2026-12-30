@@ -52,7 +52,7 @@ class CalculatePromotions
         //@todo at order factory increment the promotion's usage count
     }
 
-    /** @todo Make this private in V6 - it's only public by mistake */
+    /** @todo Make this private in Vanilo 7 - it's only public by mistake */
     public function isAppliedToOurCart(Adjustment $adjustment): bool
     {
         $subject = $adjustment->getAdjustable();

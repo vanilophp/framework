@@ -19,6 +19,7 @@ class AvailableShippingMethods
     ) {
         $this->addCheck(new ShippingZoneChecker());
         $this->addCheck(new ShippingCategoryChecker());
+        $this->addCheck(new ShippingWeightChecker());
     }
 
     public static function forCheckout(Checkout $checkout): self
@@ -35,26 +36,17 @@ class AvailableShippingMethods
 
     public function withoutZoneCheck(): self
     {
-        foreach ($this->checkers as $key => $checker) {
-            if ($checker instanceof ShippingZoneChecker) {
-                unset($this->checkers[$key]);
-                break;
-            }
-        }
-
-        return $this;
+        return $this->withoutCheck(ShippingZoneChecker::class);
     }
 
     public function withoutCategoryCheck(): self
     {
-        foreach ($this->checkers as $key => $checker) {
-            if ($checker instanceof ShippingCategoryChecker) {
-                unset($this->checkers[$key]);
-                break;
-            }
-        }
+        return $this->withoutCheck(ShippingCategoryChecker::class);
+    }
 
-        return $this;
+    public function withoutWeightCheck(): self
+    {
+        return $this->withoutCheck(ShippingWeightChecker::class);
     }
 
     public function get(): Collection
@@ -76,5 +68,17 @@ class AvailableShippingMethods
     protected function getBaseQuery(): Builder
     {
         return ShippingMethodProxy::actives();
+    }
+
+    private function withoutCheck(string $checkerClass): self
+    {
+        foreach ($this->checkers as $key => $checker) {
+            if ($checker instanceof $checkerClass) {
+                unset($this->checkers[$key]);
+                break;
+            }
+        }
+
+        return $this;
     }
 }

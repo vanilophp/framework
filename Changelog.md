@@ -21,10 +21,14 @@
 - Added the support for net-based thresholds to the `SimpleShippingFee` adjuster
 - Added the `ItemTaxes` helper class that sums the taxes that are added on top of the prices of the items of an adjustable
 - Added the `foundation.shipping_thresholds_exclude_taxes` config option (default: `false`). When enabled, the built-in shipping fee calculators compare the items total without the taxes
+- Added the `WeightBasedShippingFeeCalculator` (`weight_based_fee`) and the `WeightBasedShippingFee` adjuster. The fee is the price of the configured weight range that the weight of the cart/order belongs to
+- Added the `ShippingWeightChecker` to the `AvailableShippingMethods` class: shipping methods with a weight based fee aren't offered if none of their ranges cover the weight of the checkout. Can be turned off with `withoutWeightCheck()`
+- Added the `ShippingWeight` utility class (support) that tells the weight of a checkout, cart, order or product
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
 - Fixed the possibility of having cart items with negative quantities, which decreased the cart total
 - Fixed the possibility of generating duplicate order numbers with the `TimeHashGenerator` within the same PHP process
+- Fixed the `weight()` method of the checkout, which ignored the weight of the products and the item quantities
 - Fixed the missing Snapshot module from Foundation's box configuration
 - Fixed deprecation notices in #212 Thanks [Andréas Lundgren](https://github.com/adevade)
 
