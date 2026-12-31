@@ -24,6 +24,7 @@
 - Added the `WeightBasedShippingFeeCalculator` (`weight_based_fee`) and the `WeightBasedShippingFee` adjuster. The fee is the price of the configured weight range that the weight of the cart/order belongs to
 - Added the `ShippingWeightChecker` to the `AvailableShippingMethods` class: shipping methods with a weight based fee aren't offered if none of their ranges cover the weight of the checkout. Can be turned off with `withoutWeightCheck()`
 - Added the `ShippingWeight` utility class (support) that tells the weight of a checkout, cart, order or product
+- Added the `vanilo.checkout.default.length_unit` config key which defaults to 'cm'
 - Deprecated the `SimpleTaxDeduction` adjuster due to its possibly incorrect calculations, and potential for confusion
 - Deprecated the `DeductiveTaxCalculator` in favor of the `EmbeddedTaxDeductionCalculator` - will be removed in Vanilo 7
 - Fixed the possibility of having cart items with negative quantities, which decreased the cart total

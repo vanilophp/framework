@@ -8,5 +8,6 @@ return [
     ],
     'default' => [
         'weight_unit' => 'kg',
+        'length_unit' => 'cm',
     ],
 ];
